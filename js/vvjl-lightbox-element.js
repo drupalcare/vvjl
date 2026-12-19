@@ -134,7 +134,7 @@
       this.addEventListener(
         'click',
         (event) => {
-          const target = /** @type {HTMLElement} */ (event.target);
+          const { target } = /** @type {{ target: HTMLElement }} */ (event);
           if (target.closest('.modal-close') || target === this._modalContent) {
             this._closeModal();
           }
