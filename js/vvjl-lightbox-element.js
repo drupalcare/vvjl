@@ -427,7 +427,10 @@
       this._neutralizeGridLinks(true);
     }
 
-    /** @param {'next' | 'prev'} direction */
+    /**
+     * @param {'next' | 'prev'} direction
+     *   Which way to move: to the next item or the previous one, wrapping at the ends.
+     */
     _navigate(direction) {
       if (!this._items.length) {
         return;
