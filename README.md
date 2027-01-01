@@ -33,12 +33,12 @@ on `composer update drupal/vvjl`. The lightbox behavior runs in a
 ### Features
 
 - Image grid (configurable per-image width + gap)
-- Modal with prev/next navigation
+- Modal with prev/next navigation, also with the Left and Right arrow keys
 - Six animation variants for image transitions (fade, zoom,
   slide-from-top/bottom/left/right)
 - Configurable overlay color + opacity
 - Native focus trap (using `vvj_core/focus-trap`); ESC closes modal
-- WCAG 2.2 AAA accessibility: keyboard nav, ARIA states, screen-reader
+- Accessibility: keyboard nav, ARIA states, screen-reader
   announcements
 - `[vvjl:field]` and `[vvjl:field:plain]` Views tokens for the **first row** in
   header/footer/empty text when *Use replacement tokens from the first row* is
@@ -55,7 +55,7 @@ on `composer update drupal/vvjl`. The lightbox behavior runs in a
 - PHP 8.3 or later
 - Drupal core modules Views (`drupal:views`) and Filter (`drupal:filter`)
 - [VVJ Core](https://www.drupal.org/project/vvj_core) (`drupal/vvj_core`
-  `^2.0.1`), which composer installs for you
+  `^2.1`), which composer installs for you
 
 Optional: the `vvj_patterns` sub-module of `drupal/vvj_core` adds the Pattern
 select to the format settings (see [Patterns](#patterns)), and
@@ -64,6 +64,10 @@ select to the format settings (see [Patterns](#patterns)), and
 
 ## Installation
 
+The `drush` commands here need Drush 13. Without it, enable modules on the
+Extend page, run updates at `/update.php` and clear caches at Configuration >
+Development > Performance.
+
 ```bash
 composer require drupal/vvjl:^2.0
 drush en vvjl
@@ -71,6 +75,15 @@ drush en vvjl
 
 `composer` resolves `drupal/vvj_core` automatically.
 
+
+### Upgrading from 2.1
+
+Update [VVJ Core](https://www.drupal.org/project/vvj_core) together with this
+module and clear the cache. What changes for a site, including **Row class** and
+your own template copies, is in the VVJ Core README, "Upgrading from VVJ 2.1.0".
+
+- The Left and Right arrow keys now work in the open viewer without a Pattern
+  too. In a Pattern viewer, swipe follows the reading direction.
 
 ### Upgrading from 1.x
 

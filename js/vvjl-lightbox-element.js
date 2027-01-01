@@ -60,6 +60,7 @@
       this._wireCloseClicks();
       this._wireEscapeKey();
       this._neutralizeGridLinks(true);
+      this._wireArrowKeys();
       this._wirePatternGestures();
     }
 
@@ -183,35 +184,63 @@
     _preventDefault = (event) => event.preventDefault();
 
     /**
-     * Pattern views only: Left/Right keys and swipe move between images.
+     * Left/Right keys move between images while the viewer is open.
      *
-     * Keys inside the Pattern rail are left to the rail (roving focus).
+     * Keys inside the Pattern rail are left to the rail (roving focus). A
+     * field, player, tab or slider inside the viewer, and browser shortcuts
+     * such as Alt+Left, keep their own keys.
      */
-    _wirePatternGestures() {
-      if (!this.classList.contains('vvj-pattern') || !this._modalContent) {
-        return;
-      }
+    _wireArrowKeys() {
       document.addEventListener(
         'keydown',
         (event) => {
           if (
             !this._modal ||
             this._modal.getAttribute('aria-hidden') !== 'false' ||
+            // The viewer is closing.
+            this._modalContent?.classList.contains('fade-out') ||
             (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') ||
-            event.target?.closest?.('.vvjl-rail')
+            event.defaultPrevented ||
+            event.altKey ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.shiftKey ||
+            event.target?.isContentEditable ||
+            event.target?.closest?.(
+              '.vvjl-rail, input, select, textarea, audio, video, [role="tab"], [role="slider"]',
+            )
           ) {
             return;
           }
           event.preventDefault();
           // Right-to-left pages mirror the arrows, so Left is "next" there.
-          const forward =
-            getComputedStyle(this).direction === 'rtl'
-              ? 'ArrowLeft'
-              : 'ArrowRight';
+          const forward = this._isRTL() ? 'ArrowLeft' : 'ArrowRight';
           this._navigate(event.key === forward ? 'next' : 'prev');
         },
         { signal: this.signal },
       );
+    }
+
+    /**
+     * Whether the viewer reads from right to left.
+     *
+     * @return {boolean}
+     *   TRUE in a right-to-left context.
+     */
+    _isRTL() {
+      return getComputedStyle(this).direction === 'rtl';
+    }
+
+    /**
+     * Pattern views only: a swipe moves between images.
+     *
+     * It needs the Pattern CSS (`touch-action: pan-y`). Without a Pattern the
+     * browser keeps the gesture, so a visitor can zoom and pan the picture.
+     */
+    _wirePatternGestures() {
+      if (!this.classList.contains('vvj-pattern') || !this._modalContent) {
+        return;
+      }
       let startX = null;
       const content = this._modalContent;
       content.addEventListener(
@@ -251,7 +280,8 @@
               content.removeEventListener('click', swallow, { capture: true }),
             400,
           );
-          this._navigate(dx < 0 ? 'next' : 'prev');
+          // The next image is on the left in a right-to-left page.
+          this._navigate(dx < 0 !== this._isRTL() ? 'next' : 'prev');
         },
         { signal: this.signal },
       );

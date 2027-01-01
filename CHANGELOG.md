@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **Row class** works: the class is printed on each image tile. Tokens in it, and keeping it when the format settings are saved, need a VVJ Core release newer than 2.1.0. A site with its own copy of `views-view-vvjl.html.twig` must add the row attributes to that copy, as in the module's template.
+- The format settings link to the example view only when the site has it, otherwise to the project page. The link also works on a site installed in a subfolder.
+- Keyboard: the Left and Right arrow keys move between images in the open viewer without a Pattern too. A text field, player, tab or slider inside the viewer, and shortcuts such as Alt+Left, keep their own keys. While the viewer closes, the arrow keys do nothing.
+- Right-to-left pages: a swipe in the viewer of a Pattern follows the reading direction, as the arrow keys do.
+
 ## [2.1.0] — 2026-11-27
 
 First release from the new `2.1.x` branch. Covers everything since 2.0.2, the last published release.

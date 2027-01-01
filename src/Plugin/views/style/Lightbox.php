@@ -6,7 +6,9 @@ namespace Drupal\vvjl\Plugin\views\style;
 
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\Core\Url;
 use Drupal\views\Attribute\ViewsStyle;
+use Drupal\views\Views;
 use Drupal\vvj_core\Plugin\views\style\VvjStylePluginBase;
 use Drupal\vvjl\VvjlConstants;
 
@@ -109,14 +111,28 @@ class Lightbox extends VvjStylePluginBase {
    *   The form, modified in place.
    */
   protected function buildWarningMessage(array &$form): void {
-    if ($this->view->storage->id() === 'vvjl_example') {
+    $example_id = $this->getModuleSlug() . '_example';
+    if ($this->view->storage->id() === $example_id) {
       return;
     }
+
+    // The example is optional config, so a site may not have it.
+    $message = Views::getView($example_id) !== NULL
+      ? $this->t(
+        'Note: The first field must be an image. To see an example, check the <a href="@url">@example</a> view.',
+        [
+          '@example' => $example_id,
+          '@url' => Url::fromRoute('entity.view.edit_form', ['view' => $example_id])->toString(),
+        ],
+      )
+      : $this->t(
+        'Note: The first field must be an image. To learn more, visit the <a href=":url">vvjl project page</a>.',
+        [':url' => Url::fromUri('https://www.drupal.org/project/vvjl')->toString()],
+      );
+
     $form['warning_message'] = [
       '#type' => 'markup',
-      '#markup' => '<div class="messages messages--warning">' . $this->t(
-        'Note: The first field must be an image. To see an example, check the <a href="/admin/structure/views/view/vvjl_example">vvjl_example</a> view.',
-      ) . '</div>',
+      '#markup' => '<div class="messages messages--warning">' . $message . '</div>',
       '#weight' => -50,
     ];
   }

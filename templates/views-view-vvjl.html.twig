@@ -115,7 +115,7 @@
       {% set image_field = split_content[0] %}
       {% set foreground_field = split_content[1]|default('') %}
 
-      <div id="{{ vvjl_id ~ '-' ~ (key + 1) }}" class="lightbox-row {{ options.animation }}" role="group" aria-labelledby="{{ vvjl_id }}-slide-{{ key + 1 }}-heading">
+      <div id="{{ vvjl_id ~ '-' ~ (key + 1) }}"{{ row.attributes.addClass('lightbox-row', options.animation) }} role="group" aria-labelledby="{{ vvjl_id }}-slide-{{ key + 1 }}-heading">
 
         <h3 id="{{ vvjl_id }}-slide-{{ key + 1 }}-heading" class="visually-hidden">{{ 'Slide @index of @total'|t({'@index': loop.index, '@total': total_slides}) }}</h3>
 
